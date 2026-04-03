@@ -1,12 +1,12 @@
-# AutoLedger
+# Monelyze
 
-LLM 기반 지능형 카테고리 자동 분류 개인 가계부
+ReAct Agent 기반 자연어 가계부
 
 ## 핵심 기능
 
-- **자연어 입력** — "치킨 25000"만 입력하면 수입/지출 판단 및 카테고리 자동 분류
+- **자연어 채팅** — "어제 치킨 25000원"만 입력하면 Agent가 수입/지출 판단, 카테고리 분류, 저장까지 자동 처리
 - **월별 대시보드** — 수입/지출 요약, 카테고리별 비율 차트
-- **일별/월별 내역 조회** — 거래 내역 조회, 수정, 삭제
+- **일별/월별 내역 조회** — 채팅으로 자연어 조회, 수정, 삭제
 - **월간 분석 리포트** — 소비 패턴 기반 페르소나 부여 및 자연어 총평
 - **데이터 백업/복원** — JSON 내보내기·가져오기
 
@@ -14,20 +14,22 @@ LLM 기반 지능형 카테고리 자동 분류 개인 가계부
 
 | 구분 | 기술 |
 |------|------|
-| Frontend | React, JavaScript |
+| Frontend | React, JavaScript, Vite |
 | Backend | Node.js, Express |
+| LLM | @anthropic-ai/sdk (Claude, Tool Use) |
+| Agent 패턴 | ReAct (Reasoning + Acting) |
 | Storage | JSON 파일 (로컬 파일 시스템) |
-| LLM | TBD |
+| API 문서 | swagger-jsdoc, swagger-ui-express |
 
 ## 프로젝트 구조
 
 ```
-autoledger/
+monelyze/
 ├── client/                  # Frontend (React)
 │   ├── public/
 │   ├── src/
 │   │   ├── components/      # UI 컴포넌트
-│   │   ├── pages/           # 페이지 (입력, 내역, 대시보드, 리포트, 설정)
+│   │   ├── pages/           # 페이지 (채팅, 대시보드, 설정)
 │   │   ├── api/             # 백엔드 API 호출
 │   │   ├── utils/           # 유틸리티 함수
 │   │   ├── App.jsx
@@ -36,20 +38,27 @@ autoledger/
 │   └── vite.config.js
 │
 ├── server/                  # Backend (Node.js)
-│   ├── routes/              # API 라우트
-│   │   ├── transactions.js  # 거래 내역 CRUD
-│   │   ├── stats.js         # 통계 계산
-│   │   └── report.js        # LLM 리포트 생성
-│   ├── services/            # 비즈니스 로직
-│   │   ├── llm.js           # LLM API 통신
-│   │   ├── stats.js         # 통계 계산 로직
-│   │   └── storage.js       # JSON 파일 읽기/쓰기
+│   ├── routes/
+│   │   ├── chat.js          # POST /api/chat (Agent 진입점)
+│   │   ├── dashboard.js     # 대시보드 데이터
+│   │   └── backup.js        # 내보내기/가져오기
+│   ├── services/
+│   │   ├── agent.js         # ReAct Agent 루프
+│   │   ├── tools.js         # LLM 도구 정의
+│   │   ├── toolExecutor.js  # 도구 실행기
+│   │   ├── storage.js       # JSON 파일 CRUD
+│   │   └── stats.js         # 통계 계산
 │   ├── data/
-│   │   └── data.json        # 거래 내역 저장 파일
-│   ├── app.js               # Express 앱 설정
-│   ├── server.js            # 서버 진입점
+│   │   └── data.json        # 거래 내역 저장
+│   ├── app.js
+│   ├── server.js
 │   └── package.json
 │
+├── docs/
+│   ├── expense-tracker-spec.md
+│   ├── API.md
+│   └── REPOSITORY_POLICY.md
+├── CLAUDE.md
 └── README.md
 ```
 
@@ -59,19 +68,20 @@ autoledger/
 
 - Node.js 18+
 - npm
+- Anthropic API Key
 
 ### 설치
 
 ```bash
-# 레포 클론
-git clone https://github.com/<username>/autoledger.git
-cd autoledger
+git clone https://github.com/<username>/monelyze.git
+cd monelyze
 
-# 백엔드 의존성 설치
+# 백엔드
 cd server
 npm install
+cp .env.example .env  # ANTHROPIC_API_KEY 설정
 
-# 프론트엔드 의존성 설치
+# 프론트엔드
 cd ../client
 npm install
 ```
@@ -79,50 +89,31 @@ npm install
 ### 실행
 
 ```bash
-# 백엔드 실행 (터미널 1)
+# 백엔드 (터미널 1)
 cd server
 npm run dev
 
-# 프론트엔드 실행 (터미널 2)
+# 프론트엔드 (터미널 2)
 cd client
 npm run dev
 ```
 
-## API 엔드포인트
+### API 문서
 
-| Method | Endpoint | 설명 |
-|--------|----------|------|
-| POST | `/api/transactions` | 거래 내역 추가 (LLM 분류 포함) |
-| GET | `/api/transactions` | 거래 내역 조회 (월별 필터) |
-| PUT | `/api/transactions/:id` | 거래 내역 수정 |
-| DELETE | `/api/transactions/:id` | 거래 내역 삭제 |
-| GET | `/api/stats/:month` | 월별 통계 조회 |
-| GET | `/api/report/:month` | 월간 분석 리포트 생성 |
-| GET | `/api/export` | JSON 내보내기 |
-| POST | `/api/import` | JSON 가져오기 |
-
-## 카테고리
-
-| 카테고리 | 예시 |
-|----------|------|
-| 주거 | 월세, 관리비 |
-| 식비 | 외식, 장보기, 배달 |
-| 자기계발 | 강의, 도서, 자격증 |
-| 교통 | 대중교통, 택시, 주유 |
-| 생활 | 생활용품, 의류, 통신비 |
-| 의료 | 병원, 약국 |
-| 경조사 | 축의금, 조의금, 선물 |
-| 기타 | 위 카테고리에 해당하지 않는 항목 |
+서버 실행 후 `http://localhost:3000/api-docs`에서 Swagger UI 확인
 
 ## 아키텍처
 
 ```
-React (브라우저)
-  ↕ REST API
+React (채팅 UI)
+  ↕ POST /api/chat
 Node.js 서버
-  ├── data.json (거래 내역 저장)
-  ├── 통계 계산 (합계, 비율, 증감)
-  └── LLM API 호출 (분류, 리포트)
+  ├── ReAct Agent 루프
+  │   ├── LLM 호출 (도구 목록 전달)
+  │   ├── tool_use 파싱 → 도구 실행
+  │   └── tool_result → LLM 재호출 (반복)
+  ├── data.json (거래 내역)
+  └── 통계 계산
 ```
 
 ## 라이선스
