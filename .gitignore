@@ -1,0 +1,32 @@
+# dependencies
+node_modules/
+
+# build
+client/dist/
+
+# env
+.env
+.env.local
+.env.*.local
+
+# data
+server/data/data.json
+
+# editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# os
+.DS_Store
+Thumbs.db
+
+# logs
+*.log
+npm-debug.log*
+
+# misc
+coverage/
+.cache/
