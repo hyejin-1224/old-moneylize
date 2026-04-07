@@ -1,32 +1,38 @@
 # dependencies
 node_modules/
+packages/*/node_modules/
 
 # build
-client/dist/
+packages/*/dist/
+packages/*/build/
 
 # env
 .env
+packages/*/.env
 .env.local
 .env.*.local
 
-# data
-server/data/data.json
+# database
+packages/server/data/
 
-# editor
+# logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
 
-# os
-.DS_Store
-Thumbs.db
-
-# logs
-*.log
-npm-debug.log*
-
 # misc
 coverage/
 .cache/
+
+# TypeScript
+*.tsbuildinfo

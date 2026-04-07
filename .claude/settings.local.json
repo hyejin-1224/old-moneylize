@@ -4,7 +4,21 @@
       "Bash(npm create:*)",
       "Bash(npm install:*)",
       "Bash(node:*)",
-      "Bash(npm run:*)"
+      "Bash(npm run:*)",
+      "Bash(docker compose up:*)",
+      "Bash(docker compose:*)",
+      "Bash(npx tsx:*)",
+      "Bash(curl -s -X POST http://localhost:3000/api/v1/auth/register -H 'Content-Type: application/json' -d '{\"email\":\"test@example.com\",\"password\":\"pass1234\",\"name\":\"테스터\"}')",
+      "Bash(python3 -m json.tool)",
+      "Bash(curl -s -X POST http://localhost:3000/api/v1/auth/login -H 'Content-Type: application/json' -d '{\"email\":\"test@example.com\",\"password\":\"wrongpass\"}')",
+      "Bash(xargs kill:*)",
+      "Bash(curl -s http://localhost:3000/health)",
+      "Bash(npx tsc:*)",
+      "Bash(npx vite:*)",
+      "Bash(cat /Users/jisung/home/project/poc/ai-toyproject-2-1/packages/server/src/middlewares/*.ts)",
+      "Bash(npx prisma:*)",
+      "Bash(find /Users/jisung/home/project/poc/ai-toyproject-2-1/packages/client/src -name \"*.js\" -delete)",
+      "Bash(echo \"exit: $?\")"
     ]
   }
 }
